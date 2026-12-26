@@ -28,7 +28,7 @@ Puoi togliere il mare, aprire lo spaccato, vedere la galleria in trasparenza, le
 
 **Perché quasi 4 km per attraversarne 1,2?** Il fondale arriva a 38 m. Con 20 m di roccia sopra la volta la strada scende a 68 m, e al 5% servono circa 1.400 m di rampa per lato. A Palau la rampa fa una curva sotto la collina.
 
-| Spaccato | Spaccato da vicino |
+| Spaccato (altezze ×3) | Spaccato da vicino |
 |---|---|
 | ![](docs/spaccato.png) | ![](docs/spaccato_vicino.png) |
 | **Dentro la galleria** | **Imbocco di Palau** |

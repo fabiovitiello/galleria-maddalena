@@ -1,5 +1,9 @@
 name: render
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      viste:
+        default: '["panoramica","fondali","spaccato","spaccato_vicino","in_galleria","imbocco_palau","ponte_punta_chiara","dall_alto","blend"]'
 permissions: {contents: read}
 jobs:
   vista:
@@ -8,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vista: [panoramica, fondali, spaccato, spaccato_vicino, in_galleria, imbocco_palau, ponte_punta_chiara, dall_alto, blend]
+        vista: ${{ fromJSON(inputs.viste) }}
     steps:
       - uses: actions/checkout@v4
       - name: Blender e dati

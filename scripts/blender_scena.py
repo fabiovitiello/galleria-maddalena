@@ -94,12 +94,16 @@ def gal(d, n=0, dz=0):
 def sul(br, d, n=0, dz=0):
     ax, ay, ux, uy, L, za, zb, c = P[br]; t = d / L; return Vector((ax + d*ux + n*uy, ay + d*uy - n*ux, za*(1-t) + zb*t + 4*c*t*(1-t) + dz))
 S0, S1, SM = P["S0"], P["S1"], min(P["profilo"], key=lambda r: r[2])[0]
+def libero(d):          # nessun veicolo nei 45 m davanti alla telecamera
+    t = np.concatenate([Z["V_" + k] for k in ("auto_bianca", "auto_rossa", "auto_blu", "auto_grigia")]); a = np.array([gal(d + q)[:2] for q in range(-8, 46, 3)])
+    return np.hypot(t[:, None, 0] - a[None, :, 0], t[:, None, 1] - a[None, :, 1]).min() > 6
+DG = next((d for d in np.arange(SM - 600, SM + 600, 10) if libero(d)), SM - 330)
 VISTE = {  # posizione, bersaglio, focale, modo
     "panoramica": ((-2450, -3300, 1300), (330, 0, 0), 34, "reale"),
     "fondali": ((3300, -3300, 1700), (150, -600, -60), 36, "fondali"),
-    "spaccato": (tuple(gal(SM, 1650, 420)), tuple(gal(SM, 0, 0)), 24, "spaccato"),
+    "spaccato": (tuple(gal(SM + 60, 1500, 0)[:2]) + (720,), tuple(gal(SM + 60, 0, 0)[:2]) + (-30,), 24, "spaccato"),
     "spaccato_vicino": (tuple(gal(SM, 95, 62)), tuple(gal(SM + 25, 0, 12)), 26, "spaccato"),
-    "in_galleria": (tuple(gal(SM - 330, 1.9, 2.2)), tuple(gal(SM - 270, .6, 2.6)), 22, "reale"),
+    "in_galleria": (tuple(gal(DG, -.3, 2.6)), tuple(gal(DG + 60, -.2, 2.9)), 22, "reale"),
     "imbocco_palau": (tuple(gal(S0 - 62, 8, 17)), tuple(gal(S0 + 25, 0, 6)), 28, "reale"),
     "ponte_punta_chiara": (tuple(sul("B", 250, -430, 75)), tuple(sul("B", 480, 0, 2)), 30, "reale"),
     "dall_alto": ((0, -481, 8600), (0, -480, 0), 50, "fondali")}
@@ -126,6 +130,13 @@ sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; sc.cycles.samples =
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - High Contrast"; sc.view_settings.exposure = -.05
 if modo == "vista":
     n = arg[1]; mostra(VISTE[n][3]); sc.camera = bpy.data.objects[n]; sc.render.resolution_percentage = int(arg[2]) if len(arg) > 2 else 100
+    if VISTE[n][3] != "reale":      # sfondo chiaro uniforme dietro al blocco
+        lp = nt.nodes.new("ShaderNodeLightPath"); mx = nt.nodes.new("ShaderNodeMixShader"); ch = nt.nodes.new("ShaderNodeBackground"); ch.inputs[0].default_value = (.50, .66, .76, 1)
+        nt.links.new(lp.outputs["Is Camera Ray"], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(ch.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes["World Output"].inputs[0])
+    if n == "spaccato":             # altezze ingrandite 3 volte
+        sc.render.resolution_y = 900
+        for o in sc.objects:
+            if o.type == "MESH": o.scale.z = 3
     if len(arg) > 3: sc.cycles.samples = int(arg[3])
     if n == "dall_alto": sc.render.resolution_x, sc.render.resolution_y = 1300, 1800
     if n == "in_galleria": sc.view_settings.exposure = .2; sc.cycles.max_bounces = 8
