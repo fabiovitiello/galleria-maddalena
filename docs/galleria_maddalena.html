@@ -5038,7 +5038,7 @@ async function avvia(){
  const esci=()=>{if(giro!==null){giro=null;o.enabled=true;vai('Panoramica')}};
  const vai=n=>{giro=null;o.enabled=true;metti(VISTE[n][2]);volo={t:0,p0:c.position.clone(),q0:o.target.clone(),p1:Y(VISTE[n][0]),q1:Y(VISTE[n][1])}};
  const pt=P.giro.map(a=>v(a[0],a[1],a[2]+2.3)),cur=new THREE.CatmullRomCurve3(pt);cur.arcLengthDivisions=2500;const lun=cur.getLength();
- const k=document.createElement('button');k.className='giro';k.textContent='Percorri in auto';k.onclick=()=>{volo=null;alza(1);metti('reale');giro=0;o.enabled=false};$('viste').append(k);
+ const k=document.createElement('button');k.className='giro';k.textContent='Percorri in auto';k.onclick=()=>{if(!$('prof').hidden)bP.click();volo=null;alza(1);metti('reale');giro=0;o.enabled=false};$('viste').append(k);
  for(const n in VISTE){const q=document.createElement('button');q.textContent=n;q.onclick=()=>vai(n);$('viste').append(q)}
  const nomi=[['Palau',v(-1350,-1950,60)],['Santo Stefano',v(850,-250,110)],['Punta Chiara',v(830,1900,50)],['La Maddalena',v(-250,1950,110)],['Imbocco di Palau',gal(P.S0,0,40)],['Uscita di Santo Stefano',gal(P.S1,0,45)]].map(([t,p])=>{const d=document.createElement('div');d.className='nome';d.textContent=t;document.body.append(d);return[d,p]});
  // profilo
